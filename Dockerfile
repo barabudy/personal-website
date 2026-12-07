@@ -1,26 +1,29 @@
-# Use official Apache image as a base
-FROM httpd:latest
+# Personal website — static site served by NGINX.
+#
+# - Pinned NGINX Alpine base for reproducible builds (multi-arch: arm64 + amd64)
+# - Only the files needed to serve the site are copied (see .dockerignore)
+# - Runs fully as the unprivileged "nginx" user on port 8080
+# - No SSH keys or build secrets required: the context is this repository,
+#   so build with:  docker build -t personal-website .
 
-# Use host ssh keys to authenticate with GitHub private repo. Passed as arguments as a security best practice
-ARG ssh_prv_key
-ARG ssh_pub_key
+FROM nginx:1.28-alpine
 
-# Install Git
-RUN apt-get update && apt-get install -y git
+# Replace the default site config with ours (port 8080, non-root, security headers)
+RUN rm /etc/nginx/conf.d/default.conf
+COPY deploy/nginx.conf /etc/nginx/nginx.conf
+COPY deploy/snippets/security-headers.conf /etc/nginx/snippets/security-headers.conf
 
-# Copy ssh keys to container (required by GitHub). Adding public key of underlying vm to GitHub necessary)
-RUN mkdir -p /root/.ssh && chmod 700 /root/.ssh && ssh-keyscan github.com >> /root/.ssh/known_hosts
+# Copy only the published site content
+COPY index.html /usr/share/nginx/html/
+COPY css/ /usr/share/nginx/html/css/
+COPY js/ /usr/share/nginx/html/js/
+COPY img/ /usr/share/nginx/html/img/
+COPY cv/ /usr/share/nginx/html/cv/
 
-# Add ssh keys and set permissions
-RUN echo "$ssh_prv_key" > /root/.ssh/id_rsa && \
-    echo "$ssh_pub_key" > /root/.ssh/id_rsa.pub && \
-    chmod 600 /root/.ssh/id_rsa && \
-    chmod 600 /root/.ssh/id_rsa.pub
+# Drop to the unprivileged nginx user (master and workers)
+USER nginx
 
-# Remove existing contents of htdocs directory
-RUN rm -rf /usr/local/apache2/htdocs/*
+EXPOSE 8080
 
-# Clone website repo using SSH
-RUN git clone git@github.com:barabudy/personal-website.git /usr/local/apache2/htdocs/
-
-# COPY . /usr/local/apache2/htdocs/
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget -q --spider http://127.0.0.1:8080/ || exit 1

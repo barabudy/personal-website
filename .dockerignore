@@ -1,0 +1,18 @@
+# Keep the build context minimal: only the published site content
+# and the deploy/ config directory should be available to the build.
+
+# Version control
+.git
+.gitattributes
+.gitignore
+
+# Development / OS noise
+.DS_Store
+*.md
+
+# This file and the Dockerfile itself
+Dockerfile
+.dockerignore
+
+# Not needed in the web root
+cv/.gitkeep

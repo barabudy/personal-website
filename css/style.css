@@ -300,13 +300,6 @@ h1 {
     border-radius: 50%;
 }
 
-.initials {
-    font-size: 3.5rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-}
-
 @media (min-width: 720px) {
     .hero {
         grid-template-columns: 1fr auto;
@@ -317,10 +310,6 @@ h1 {
         display: grid;
         width: 14rem;
         height: 14rem;
-    }
-
-    .initials {
-        font-size: 4.5rem;
     }
 }
 
@@ -366,6 +355,33 @@ h4 {
 .prose p {
     margin: 0 0 1rem;
     max-width: 46rem;
+}
+
+/* About: text with a restrained full-body portrait beside it */
+
+.about-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.about-photo {
+    width: 100%;
+    max-width: 260px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+    .about-layout {
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 2rem;
+    }
+
+    .about-photo {
+        max-width: 300px;
+    }
 }
 
 .section-lead {
