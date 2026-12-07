@@ -9,10 +9,10 @@ Plain static site — no build step, no external dependencies (system fonts, inl
 - `index.html` — the entire site (hero, about, experience, skills, education, contact)
 - `css/style.css` — dark theme, CSS-only mobile navigation
 - `js/script.js` — optional progressive enhancements (footer year, close mobile menu on click)
-- `cv/` — reserved for the public-facing CV (`Bar-Abudi-CV.pdf`)
+- `cv/` — reserved for the public-facing CV (`Bar-Abudi-CV.pdf`). The "Download CV" buttons (nav and hero) are hidden until the file exists at that path, so the site never shows a broken link.
 - `img/` — favicon and (future) headshot
 
-The site is fully functional without JavaScript and works over plain HTTP.
+The site is fully functional without JavaScript and works over plain HTTP. (Without JavaScript the CV buttons remain hidden — all other content and navigation work normally.)
 
 ## Deployment
 

@@ -19,4 +19,16 @@
             }
         });
     }
+
+    // Show the CV download buttons only when the PDF actually exists,
+    // so visitors never see a broken link.
+    fetch("cv/Bar-Abudi-CV.pdf", { method: "HEAD" })
+        .then(function (response) {
+            if (response.ok) {
+                document.documentElement.classList.add("cv-available");
+            }
+        })
+        .catch(function () {
+            /* File missing or fetch unavailable: buttons stay hidden. */
+        });
 })();

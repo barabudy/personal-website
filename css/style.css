@@ -190,6 +190,7 @@ img {
         position: static;
         flex-direction: row;
         align-items: center;
+        flex-wrap: wrap;
         gap: 0.25rem;
         padding: 0;
         min-width: 0;
@@ -550,6 +551,56 @@ h4 {
     margin: 0;
     font-size: 0.9rem;
     color: var(--muted);
+}
+
+/* ---------- Areas of expertise ---------- */
+
+.expertise-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.expertise-item {
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.expertise-item h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1.02rem;
+}
+
+.expertise-item p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+@media (min-width: 720px) {
+    .expertise-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- CV download buttons (hidden until the PDF exists) ----------
+   script.js adds the "cv-available" class to <html> when
+   cv/Bar-Abudi-CV.pdf responds to a HEAD request. Without JavaScript
+   (or without the file) the buttons stay hidden, so no broken links. */
+
+.nav-cv,
+.hero-cv {
+    display: none;
+}
+
+html.cv-available .nav-cv {
+    display: block;
+}
+
+html.cv-available .hero-cv {
+    display: inline-flex;
 }
 
 /* ---------- Reduced motion ---------- */
