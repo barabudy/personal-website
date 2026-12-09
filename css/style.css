@@ -434,7 +434,6 @@ h4 {
     color: var(--text);
 }
 
-.location,
 .job-meta time {
     color: var(--muted);
 }
@@ -553,6 +552,35 @@ h4 {
 .contact-list svg {
     flex-shrink: 0;
     color: var(--accent-strong);
+}
+
+/* ---------- 404 page ---------- */
+
+.error-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    min-height: 60vh;
+    padding: 4rem 1.25rem;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+}
+
+.error-page h1 {
+    margin: 0;
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--accent);
+}
+
+.error-page p {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+}
+
+.error-page .button {
+    margin-top: 1.5rem;
 }
 
 /* ---------- Footer ---------- */

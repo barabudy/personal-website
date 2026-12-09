@@ -7,6 +7,7 @@ A minimalist, single-page personal site: **Bar Abudi — AI Infrastructure, DevO
 Plain static site — no build step, no external dependencies (system fonts, inline SVG icons, no CDN, no analytics).
 
 - `index.html` — the entire site (hero, about, expertise, experience, skills, education, contact)
+- `404.html` — branded "page not found" page (served for unknown paths)
 - `css/style.css` — dark theme, CSS-only mobile navigation
 - `js/script.js` — optional progressive enhancements (footer year, close mobile menu, CV button visibility)
 - `cv/` — public-facing CV (`Bar-Abudi-CV.pdf`). The "Download CV" buttons are hidden until the file exists, so the site never shows a broken link
@@ -17,11 +18,14 @@ The site is fully functional without JavaScript and works over plain HTTP.
 
 ## Containerization
 
-The `Dockerfile` is based on the pinned `nginx:1.28-alpine` image:
+The `Dockerfile` is based on the pinned `nginx:1.30-alpine` image (the current stable branch; the tag receives 1.30.x security patches):
 
 - Copies **only** the published files (see `.dockerignore`) — no Git metadata, no private documents, no development files
+- Site files are root-owned and **readable but not writable** by the web process
 - Runs **fully as the unprivileged `nginx` user** (master and workers) on port **8080**
-- Serves the site with security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy), directory listing disabled, gzip for text assets, and long-term caching for static files
+- Serves the site with security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy), version hidden (`server_tokens off`), directory listing disabled, gzip for text assets, and a branded 404 page
+- Only **GET and HEAD** are accepted (405 otherwise), with a small nonzero request-body cap
+- Caching: HTML is never cached; assets, images and the CV are cached for one hour and then revalidated against the server, so updates propagate quickly
 - Includes a health check (`/` responds 200)
 - No SSH keys or build secrets are needed — the build context is this repository
 
@@ -30,14 +34,14 @@ The image is multi-architecture capable (ARM64 and AMD64) because the base image
 ## Building the image
 
 ```bash
-docker build -t personal-website .
+docker build -t professional-website .
 ```
 
 ## Running and testing locally
 
 ```bash
 # Run (Apple Silicon and x86_64 Macs both build natively for their own architecture)
-docker run --rm -p 8080:8080 personal-website
+docker run --rm -p 8080:8080 professional-website
 
 # In another terminal, verify:
 curl -sI http://localhost:8080/                 # 200 + security headers
@@ -48,41 +52,59 @@ curl -s  http://localhost:8080/ | head -20      # page content
 
 Also open http://localhost:8080 in a browser and check desktop + mobile widths (DevTools device toolbar).
 
-## Building and publishing a multi-architecture image
+## Building and publishing a multi-architecture image (Docker Hub)
 
-Builds and pushes both `linux/arm64` (Apple Silicon) and `linux/amd64` (typical cloud VMs) in one command:
+Publishes both `linux/arm64` (Apple Silicon) and `linux/amd64` (typical cloud VMs) as one multi-arch image:
 
 ```bash
 # One-time setup (if you haven't created a multi-platform builder yet):
 docker buildx create --name multiarch --use
 
-# Build + push. Replace <registry>/personal-website with your registry path,
-# e.g. ghcr.io/barabudy/personal-website, docker.io/barabudy/personal-website,
-# or a private registry. You must be logged in (docker login <registry>).
+# Log in to Docker Hub (the repository will be public):
+docker login
+
+# Build + push, with three tags:
+#   1.0.0                   semantic release version (bump per release)
+#   <git-short-sha>         traceability to the exact commit
+#   latest                  convenience only
 docker buildx build --platform linux/arm64,linux/amd64 \
-    -t <registry>/personal-website:latest \
-    -t <registry>/personal-website:$(git rev-parse --short HEAD) \
+    -t docker.io/barabudy/professional-website:1.0.0 \
+    -t docker.io/barabudy/professional-website:$(git rev-parse --short HEAD) \
+    -t docker.io/barabudy/professional-website:latest \
     --push .
 ```
 
-Tagging with the git short hash gives you a versioned image you can pin and roll back to.
+**Tagging policy:** production deployments and rollbacks always use a specific version tag (or the image digest) — never `latest`.
 
-## Deploying on a remote server
+## Deploying on a remote server (e.g. an OCI VM)
 
-On the VM (pulls the image matching its own architecture automatically):
+First, check the server's architecture so you know which manifest `docker pull` will select:
 
 ```bash
-docker pull <registry>/personal-website:latest
-docker rm -f personal-website 2>/dev/null   # stop/remove any previous instance
-docker run -d --name personal-website \
+uname -m    # x86_64 -> amd64, aarch64 -> arm64
+```
+
+Then deploy a **pinned version** (not `latest`):
+
+```bash
+docker pull docker.io/barabudy/professional-website:1.0.0
+docker rm -f professional-website 2>/dev/null   # stop/remove any previous instance
+
+# Bind to localhost only: the container must not be reachable directly;
+# the host's HTTPS reverse proxy (see below) is the only public entry point
+docker run -d --name professional-website \
     --restart unless-stopped \
-    -p 8080:8080 \
-    <registry>/personal-website:latest
+    -p 127.0.0.1:8080:8080 \
+    docker.io/barabudy/professional-website:1.0.0
 
 # Verify:
-docker ps --filter name=personal-website    # STATUS should show (healthy)
-curl -sI http://localhost:8080/
+docker ps --filter name=professional-website    # STATUS should show (healthy)
+curl -sI http://127.0.0.1:8080/
 ```
+
+**Rollback:** pull the previous version tag (or the image digest, retrievable with
+`docker buildx imagetools inspect <image:tag>`) and rerun the `docker run`
+command with it.
 
 ## HTTPS reverse proxy (public access)
 
