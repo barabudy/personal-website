@@ -21,7 +21,9 @@
     }
 
     // Show the CV download buttons only when the PDF actually exists,
-    // so visitors never see a broken link.
+    // so visitors never see a broken link. When the fetch itself is not
+    // possible (e.g. the page is opened via file://), fall back to showing
+    // the buttons: the relative link works in that case when the file exists.
     fetch("cv/Bar-Abudi-CV.pdf", { method: "HEAD" })
         .then(function (response) {
             if (response.ok) {
@@ -29,6 +31,6 @@
             }
         })
         .catch(function () {
-            /* File missing or fetch unavailable: buttons stay hidden. */
+            document.documentElement.classList.add("cv-available");
         });
 })();

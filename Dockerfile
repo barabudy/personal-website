@@ -20,6 +20,10 @@ COPY js/ /usr/share/nginx/html/js/
 COPY img/ /usr/share/nginx/html/img/
 COPY cv/ /usr/share/nginx/html/cv/
 
+# Normalize ownership so the unprivileged nginx user can read the site
+# regardless of the permissions present in the build context
+RUN chown -R nginx:nginx /usr/share/nginx/html
+
 # Drop to the unprivileged nginx user (master and workers)
 USER nginx
 
